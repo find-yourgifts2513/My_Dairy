@@ -112,6 +112,16 @@ npm run dev
 
 Open `http://localhost:5173` in your browser.
 
+## Production Deployment
+
+The Vite development proxy only forwards `/api` requests while running locally. When the frontend and API are deployed separately, configure the frontend build with:
+
+```text
+VITE_API_URL=https://your-api-service.onrender.com
+```
+
+For Vercel, add `VITE_API_URL` under the project’s environment variables and redeploy so the value is included in the frontend build. On the API service, set `CLIENT_URL` to the frontend’s exact origin (for example, `https://your-app.vercel.app`) and configure `MONGODB_URI` and `JWT_SECRET`.
+
 ---
 
 ## API Overview
