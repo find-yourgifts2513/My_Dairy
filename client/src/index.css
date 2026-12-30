@@ -1,0 +1,356 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   6 Aesthetic Vibe Themes
+   ========================================================= */
+
+:root,
+[data-theme='cozy-cottagecore'] {
+  --bg: #faf4e8;
+  --surface: #fffdf7;
+  --surface-alt: #f3ead7;
+  --text: #3d3124;
+  --text-muted: #7a6a55;
+  --border: #dfd1b8;
+  --accent: #6b8e6e;
+  --accent-hover: #567759;
+  --accent-soft: #e6efe5;
+  --accent-contrast: #fffdf7;
+  --secondary: #c97f5d;
+  --danger: #b94a52;
+  --disabled-cell: #eae1cf;
+  --empty-cell: #fffdf9;
+  --dot-color: rgba(122, 106, 85, 0.28);
+  --line-color: rgba(122, 106, 85, 0.16);
+  --shadow-color: rgba(61, 49, 36, 0.18);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+[data-theme='minimalist-sage'] {
+  --bg: #f3f6f4;
+  --surface: #ffffff;
+  --surface-alt: #e8eeea;
+  --text: #223029;
+  --text-muted: #607369;
+  --border: #cfd9d2;
+  --accent: #4e7562;
+  --accent-hover: #3e6050;
+  --accent-soft: #e1ece5;
+  --accent-contrast: #ffffff;
+  --secondary: #7b9a89;
+  --danger: #b4535a;
+  --disabled-cell: #e4ebe6;
+  --empty-cell: #f9fbf9;
+  --dot-color: rgba(78, 117, 98, 0.22);
+  --line-color: rgba(78, 117, 98, 0.14);
+  --shadow-color: rgba(34, 48, 41, 0.12);
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+[data-theme='cyberpunk-neon'] {
+  --bg: #090c18;
+  --surface: #12172b;
+  --surface-alt: #1b223d;
+  --text: #eef6ff;
+  --text-muted: #8ea3c9;
+  --border: #2a3763;
+  --accent: #00e5ff;
+  --accent-hover: #00b8d4;
+  --accent-soft: rgba(0, 229, 255, 0.14);
+  --accent-contrast: #06101d;
+  --secondary: #ff2e97;
+  --danger: #ff4f75;
+  --disabled-cell: #0d1122;
+  --empty-cell: #161d36;
+  --dot-color: rgba(0, 229, 255, 0.22);
+  --line-color: rgba(255, 46, 151, 0.14);
+  --shadow-color: rgba(0, 229, 255, 0.22);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+}
+
+[data-theme='pastel-kawaii'] {
+  --bg: #fff3f8;
+  --surface: #ffffff;
+  --surface-alt: #ffe6f1;
+  --text: #4c3345;
+  --text-muted: #8f6b84;
+  --border: #f5cde0;
+  --accent: #f06299;
+  --accent-hover: #dc4a84;
+  --accent-soft: #ffe4f0;
+  --accent-contrast: #ffffff;
+  --secondary: #9c7ff5;
+  --danger: #e2536f;
+  --disabled-cell: #f7e4ed;
+  --empty-cell: #fffafd;
+  --dot-color: rgba(240, 98, 153, 0.24);
+  --line-color: rgba(156, 127, 245, 0.18);
+  --shadow-color: rgba(240, 98, 153, 0.2);
+  --font-display: 'Quicksand', system-ui, sans-serif;
+  --font-body: 'Quicksand', system-ui, sans-serif;
+}
+
+[data-theme='dark-academia'] {
+  --bg: #181412;
+  --surface: #241e1a;
+  --surface-alt: #302822;
+  --text: #efe5d4;
+  --text-muted: #b09e86;
+  --border: #463a30;
+  --accent: #c9a15d;
+  --accent-hover: #b38c48;
+  --accent-soft: rgba(201, 161, 93, 0.16);
+  --accent-contrast: #1a1512;
+  --secondary: #8c4146;
+  --danger: #cf5e64;
+  --disabled-cell: #1c1714;
+  --empty-cell: #2a231e;
+  --dot-color: rgba(201, 161, 93, 0.22);
+  --line-color: rgba(201, 161, 93, 0.12);
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+[data-theme='retro-y2k'] {
+  --bg: #e7f0ff;
+  --surface: #ffffff;
+  --surface-alt: #d9e6ff;
+  --text: #1c2459;
+  --text-muted: #525fa0;
+  --border: #9eb5ff;
+  --accent: #3d5afe;
+  --accent-hover: #2c46d6;
+  --accent-soft: #e0e7ff;
+  --accent-contrast: #ffffff;
+  --secondary: #ff4dc4;
+  --danger: #e5396d;
+  --disabled-cell: #d7e2fa;
+  --empty-cell: #f7faff;
+  --dot-color: rgba(61, 90, 254, 0.25);
+  --line-color: rgba(255, 77, 196, 0.18);
+  --shadow-color: rgba(61, 90, 254, 0.22);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* =========================================================
+   Zero Horizontal Overflow & Global Base Rules
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  max-width: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
+#root {
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+/* =========================================================
+   4 Journal Paper Textures
+   ========================================================= */
+
+.paper-dotted-grid {
+  background-image: radial-gradient(var(--dot-color) 1.35px, transparent 1.35px);
+  background-size: 20px 20px;
+}
+
+.paper-lined-notebook {
+  background-image:
+    linear-gradient(90deg, transparent 48px, rgba(220, 100, 100, 0.14) 48px, rgba(220, 100, 100, 0.14) 49.5px, transparent 49.5px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      var(--line-color) 27px,
+      var(--line-color) 28px
+    );
+}
+
+.paper-blank-kraft {
+  background-image:
+    radial-gradient(rgba(130, 98, 60, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(90, 65, 35, 0.06) 1px, transparent 0),
+    linear-gradient(135deg, rgba(196, 164, 120, 0.14), rgba(164, 130, 88, 0.08));
+  background-size: 17px 17px, 29px 29px, 100% 100%;
+  background-position: 0 0, 11px 13px, 0 0;
+}
+
+[data-theme='cyberpunk-neon'] .paper-blank-kraft,
+[data-theme='dark-academia'] .paper-blank-kraft {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.12));
+  background-size: 18px 18px, 100% 100%;
+}
+
+.paper-clean-glass {
+  background-image:
+    radial-gradient(circle at 15% 15%, var(--accent-soft), transparent 42%),
+    radial-gradient(circle at 85% 80%, rgba(180, 150, 255, 0.12), transparent 45%);
+}
+
+.glass-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px -14px var(--shadow-color);
+  max-width: 100%;
+}
+
+.paper-clean-glass .glass-panel {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* =========================================================
+   3 Sticker / Charm Styles
+   ========================================================= */
+
+.sticker-vinyl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 2.5px solid #ffffff;
+  border-radius: 9999px;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.14);
+  transform: rotate(-3deg);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sticker-vinyl:nth-child(even) {
+  transform: rotate(4deg);
+}
+
+.sticker-vinyl:hover {
+  transform: rotate(0deg) scale(1.1);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+
+.sticker-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1.75px dashed currentColor;
+  border-radius: 9999px;
+  opacity: 0.88;
+  transform: rotate(-4deg);
+  filter: contrast(1.05);
+}
+
+.sticker-stamp:nth-child(even) {
+  transform: rotate(3deg);
+}
+
+.sticker-pixel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 2px solid var(--text);
+  box-shadow: 2px 2px 0 var(--text);
+  image-rendering: pixelated;
+  transition: transform 0.12s ease;
+}
+
+.sticker-pixel:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--text);
+}
+
+/* Invalid 2027 date diagonal hatching */
+.invalid-date-cell {
+  background-color: var(--disabled-cell);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    rgba(120, 120, 120, 0.14) 3px,
+    rgba(120, 120, 120, 0.14) 5px
+  );
+  cursor: not-allowed;
+}
+
+/* Custom thin vertical scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 0px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Animations */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toastSlide 0.2s ease-out both;
+}
