@@ -50,6 +50,8 @@ function sanitizePublicEntry(entry, showNotes = false) {
     stickers: Array.isArray(entry.stickers) ? entry.stickers : [],
   };
 
+  // STRICT PRIVACY: Private diary textContent, placedStickers layout,
+  // template customization, and colors are NEVER exposed on public shares or friend views.
   if (showNotes) {
     sanitized.note = entry.note || '';
     sanitized.symptoms = Array.isArray(entry.symptoms) ? entry.symptoms : [];

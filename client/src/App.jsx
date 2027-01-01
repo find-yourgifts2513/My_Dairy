@@ -544,8 +544,17 @@ export default function App() {
         day={modalState.day}
         entry={modalState.entry}
         stickerStyle={user.stickerStyle || 'vinyl'}
+        userTheme={user.theme || 'cozy-cottagecore'}
         onSave={handleSaveEntry}
         onDelete={handleDeleteEntry}
+        onLayoutAutoSaved={(updatedEntry) => {
+          setEntries((prev) =>
+            prev.map((e) => (e._id === updatedEntry._id ? updatedEntry : e))
+          );
+          setModalState((prev) =>
+            prev.entry?._id === updatedEntry._id ? { ...prev, entry: updatedEntry } : prev
+          );
+        }}
       />
 
       {/* Share Snapshot & PNG Export Modal */}

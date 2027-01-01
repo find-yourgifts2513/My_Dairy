@@ -12,9 +12,32 @@ const {
   computeCycleStats,
 } = require('../utils/calendar2027');
 const { PERIOD_SYMPTOMS } = require('../config/defaults');
+const {
+  STICKER_CATEGORIES,
+  STICKER_DEFINITIONS,
+  ALLOWED_TEMPLATES,
+  ALLOWED_FONTS,
+  getCanonicalAssetUrl,
+  sanitizePlacedStickers,
+  sanitizeRichText,
+  sanitizeOptionalHex,
+} = require('../config/stickerCatalog');
 
 const router = express.Router();
 router.use(requireAuth);
+
+// GET /api/entries/catalog (safe server-validated sticker & template metadata)
+router.get('/catalog', (req, res) => {
+  return res.json({
+    categories: STICKER_CATEGORIES,
+    stickers: STICKER_DEFINITIONS.map((s) => ({
+      ...s,
+      assetUrl: getCanonicalAssetUrl(s.id),
+    })),
+    templates: ALLOWED_TEMPLATES,
+    fonts: ALLOWED_FONTS,
+  });
+});
 
 // GET /api/entries?trackerId=...&year=2027
 router.get('/', async (req, res) => {
@@ -42,7 +65,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT /api/entries (create or update a day's pixel entry)
+// PUT /api/entries (create or update a day's pixel entry + private scrapbook customization)
 router.put('/', async (req, res) => {
   try {
     const {
@@ -55,6 +78,12 @@ router.put('/', async (req, res) => {
       note = '',
       symptoms = [],
       stickers = [],
+      templateId,
+      backgroundColor,
+      fontFamily,
+      textColor,
+      textContent,
+      placedStickers,
     } = req.body;
 
     if (!trackerId) {
@@ -87,26 +116,48 @@ router.put('/', async (req, res) => {
     const cleanedSymptoms = tracker.isPeriodTracker
       ? [...new Set((Array.isArray(symptoms) ? symptoms : []).filter((s) => PERIOD_SYMPTOMS.includes(s)))]
       : [];
-    const cleanedStickers = [...new Set((Array.isArray(stickers) ? stickers : []).map(String))].slice(0, 6);
+    const cleanedStickers = [...new Set((Array.isArray(stickers) ? stickers : []).map(String))].slice(0, 12);
+
+    const setFields = {
+      userId: req.user._id,
+      trackerId: tracker._id,
+      year: JOURNAL_YEAR,
+      month: m,
+      day: d,
+      dateKey,
+      colorKeyId: String(colorKeyId || matchedColor?.id || 'custom').trim(),
+      colorHex: finalHex.toUpperCase(),
+      colorLabel: String(finalLabel).trim().slice(0, 40),
+      note: String(note || '').trim().slice(0, 220),
+      symptoms: cleanedSymptoms,
+      stickers: cleanedStickers,
+    };
+
+    // Only overwrite journal customization fields when supplied (preserves existing layouts on quick edits!)
+    if (templateId !== undefined) {
+      const cleanedTemplate = String(templateId || '').trim();
+      setFields.templateId = ALLOWED_TEMPLATES.includes(cleanedTemplate) ? cleanedTemplate : '';
+    }
+    if (backgroundColor !== undefined) {
+      setFields.backgroundColor = sanitizeOptionalHex(backgroundColor);
+    }
+    if (fontFamily !== undefined) {
+      const cleanedFont = String(fontFamily || '').trim();
+      setFields.fontFamily = ALLOWED_FONTS.includes(cleanedFont) ? cleanedFont : 'sans';
+    }
+    if (textColor !== undefined) {
+      setFields.textColor = sanitizeOptionalHex(textColor);
+    }
+    if (textContent !== undefined) {
+      setFields.textContent = sanitizeRichText(textContent);
+    }
+    if (placedStickers !== undefined) {
+      setFields.placedStickers = sanitizePlacedStickers(placedStickers);
+    }
 
     const entry = await PixelEntry.findOneAndUpdate(
       { userId: req.user._id, trackerId: tracker._id, dateKey },
-      {
-        $set: {
-          userId: req.user._id,
-          trackerId: tracker._id,
-          year: JOURNAL_YEAR,
-          month: m,
-          day: d,
-          dateKey,
-          colorKeyId: String(colorKeyId || matchedColor?.id || 'custom').trim(),
-          colorHex: finalHex.toUpperCase(),
-          colorLabel: String(finalLabel).trim().slice(0, 40),
-          note: String(note || '').trim().slice(0, 220),
-          symptoms: cleanedSymptoms,
-          stickers: cleanedStickers,
-        },
-      },
+      { $set: setFields },
       { new: true, upsert: true, runValidators: true }
     );
 
@@ -114,6 +165,45 @@ router.put('/', async (req, res) => {
   } catch (err) {
     console.error('Upsert entry error:', err);
     return res.status(500).json({ error: 'Could not save pixel entry.' });
+  }
+});
+
+// PATCH /api/entries/:id/layout (fast authenticated auto-save for sticker drag/resize/template changes)
+router.patch('/:id/layout', async (req, res) => {
+  try {
+    const entry = await PixelEntry.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    });
+    if (!entry) {
+      return res.status(404).json({ error: 'Journal entry not found.' });
+    }
+
+    const { placedStickers, templateId, backgroundColor, fontFamily, textColor } = req.body;
+
+    if (placedStickers !== undefined) {
+      entry.placedStickers = sanitizePlacedStickers(placedStickers);
+    }
+    if (templateId !== undefined) {
+      const cleanedTemplate = String(templateId || '').trim();
+      entry.templateId = ALLOWED_TEMPLATES.includes(cleanedTemplate) ? cleanedTemplate : '';
+    }
+    if (backgroundColor !== undefined) {
+      entry.backgroundColor = sanitizeOptionalHex(backgroundColor);
+    }
+    if (fontFamily !== undefined) {
+      const cleanedFont = String(fontFamily || '').trim();
+      entry.fontFamily = ALLOWED_FONTS.includes(cleanedFont) ? cleanedFont : 'sans';
+    }
+    if (textColor !== undefined) {
+      entry.textColor = sanitizeOptionalHex(textColor);
+    }
+
+    await entry.save();
+    return res.json({ entry });
+  } catch (err) {
+    console.error('Patch layout error:', err);
+    return res.status(500).json({ error: 'Could not save sticker layout.' });
   }
 });
 
@@ -168,7 +258,6 @@ router.get('/analytics', async (req, res) => {
       prev = doy;
     }
 
-    // Current streak ending at the latest logged day
     let currentStreak = 0;
     if (doys.length > 0) {
       currentStreak = 1;
@@ -181,7 +270,6 @@ router.get('/analytics', async (req, res) => {
       }
     }
 
-    // Color breakdown
     const colorCountsMap = {};
     for (const opt of tracker.colorKey) {
       colorCountsMap[opt.id] = {
@@ -225,8 +313,15 @@ router.get('/analytics', async (req, res) => {
       completionPercent: Number(((entries.length / 365) * 100).toFixed(1)),
       currentStreak,
       longestStreak,
-      stickerCount: entries.reduce((sum, e) => sum + (e.stickers?.length || 0), 0),
-      noteCount: entries.filter((e) => e.note && e.note.trim().length > 0).length,
+      stickerCount: entries.reduce(
+        (sum, e) => sum + (e.stickers?.length || 0) + (e.placedStickers?.length || 0),
+        0
+      ),
+      noteCount: entries.filter(
+        (e) =>
+          (e.note && e.note.trim().length > 0) ||
+          (e.textContent && e.textContent.replace(/<[^>]+>/g, '').trim().length > 0)
+      ).length,
       colorBreakdown: Object.values(colorCountsMap),
       monthly,
       cycleSummary,

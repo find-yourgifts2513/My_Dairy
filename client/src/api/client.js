@@ -79,7 +79,9 @@ export const api = {
 
   // Entries & Analytics
   getEntries: (trackerId) => request(`/api/entries?trackerId=${encodeURIComponent(trackerId)}&year=2027`),
+  getStickerCatalog: () => request('/api/entries/catalog'),
   upsertEntry: (payload) => request('/api/entries', { method: 'PUT', body: JSON.stringify(payload) }),
+  patchEntryLayout: (id, payload) => request(`/api/entries/${encodeURIComponent(id)}/layout`, { method: 'PATCH', body: JSON.stringify(payload) }),
   deleteEntry: (id) => request(`/api/entries/${id}`, { method: 'DELETE' }),
   getAnalytics: (trackerId) => request(`/api/entries/analytics?trackerId=${encodeURIComponent(trackerId)}&year=2027`),
 

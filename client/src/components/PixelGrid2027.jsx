@@ -183,7 +183,11 @@ export function PixelGrid2027({
                   const dateKey = makeDateKey2027(m.index, day);
                   const entry = entryMap.get(dateKey);
                   const firstSticker = entry?.stickers?.[0] ? getStickerById(entry.stickers[0]) : null;
-                  const hasNote = !hideNotes && entry?.note && entry.note.trim().length > 0;
+                  const hasDiary =
+                    !hideNotes &&
+                    ((entry?.textContent && entry.textContent.replace(/<[^>]+>/g, '').trim().length > 0) ||
+                      (Array.isArray(entry?.placedStickers) && entry.placedStickers.length > 0));
+                  const hasNote = !hideNotes && ((entry?.note && entry.note.trim().length > 0) || hasDiary);
 
                   const tooltipParts = [`${m.short} ${day}, 2027`];
                   if (entry) {
