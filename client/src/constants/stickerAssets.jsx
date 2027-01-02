@@ -9,6 +9,7 @@ export const STICKER_CATEGORIES = [
   { id: 'celestial', label: 'Celestial', icon: '🌙' },
   { id: 'scrapbook', label: 'Scrapbook', icon: '📎' },
   { id: 'retro-y2k', label: 'Retro Y2K', icon: '💾' },
+  { id: 'achievements', label: 'Badges', icon: '🏆' },
 ];
 
 export const AESTHETIC_STICKER_LIBRARY = [
@@ -67,6 +68,16 @@ export const AESTHETIC_STICKER_LIBRARY = [
   { id: 'y2k-computer', name: 'Retro Computer', category: 'retro-y2k', tags: ['pc', 'tech', 'cyber', 'desktop'] },
   { id: 'y2k-star', name: 'Rainbow Star', category: 'retro-y2k', tags: ['neon', 'chrome', 'pop', 'y2k'] },
   { id: 'y2k-cassette', name: 'Mixtape', category: 'retro-y2k', tags: ['music', 'tape', 'audio', 'retro'] },
+
+  // 9. Collectible Achievement Badges
+  { id: 'ach-hydration-star', name: 'Hydration Star', category: 'achievements', achievementId: 'hydration-star', tags: ['water', 'badge', 'achievement'] },
+  { id: 'ach-movement-explorer', name: 'Movement Explorer', category: 'achievements', achievementId: 'movement-explorer', tags: ['workout', 'fitness', 'badge'] },
+  { id: 'ach-bookworm', name: 'Bookworm', category: 'achievements', achievementId: 'bookworm', tags: ['book', 'reading', 'badge'] },
+  { id: 'ach-journal-lover', name: 'Journal Lover', category: 'achievements', achievementId: 'journal-lover', tags: ['diary', 'journal', 'badge'] },
+  { id: 'ach-savings-star', name: 'Savings Star', category: 'achievements', achievementId: 'savings-star', tags: ['savings', 'nospend', 'badge'] },
+  { id: 'ach-sleep-guardian', name: 'Sleep Guardian', category: 'achievements', achievementId: 'sleep-guardian', tags: ['sleep', 'moon', 'badge'] },
+  { id: 'ach-balanced-plate', name: 'Mindful Eater', category: 'achievements', achievementId: 'balanced-plate', tags: ['food', 'nutrition', 'badge'] },
+  { id: 'ach-habit-builder', name: 'Habit Builder', category: 'achievements', achievementId: 'habit-builder', tags: ['habit', 'sparkle', 'badge'] },
 ];
 
 export const AESTHETIC_STICKER_MAP = new Map(
@@ -528,6 +539,66 @@ function renderStickerGlyph(stickerId) {
           <circle cx="24" cy="29" r="1.6" fill="#FFF" />
           <circle cx="40" cy="29" r="1.6" fill="#FFF" />
           <path d="M18 48 L22 41 H42 L46 48 Z" fill="#FF70A6" stroke="#1E3B6E" strokeWidth="1.8" strokeLinejoin="round" />
+        </>
+      );
+    case 'ach-hydration-star':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#E0F2FE" stroke="#0284C7" strokeWidth="2.5" />
+          <path d="M32 14 C32 14 20 29 20 38 C20 44.6 25.4 50 32 50 C38.6 50 44 44.6 44 38 C44 29 32 14 32 14 Z" fill="#38BDF8" stroke="#0369A1" strokeWidth="2" />
+          <path d="M27 37 C27 40 29 43 32 44" stroke="#FFF" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        </>
+      );
+    case 'ach-movement-explorer':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#FFE4E6" stroke="#E11D48" strokeWidth="2.5" />
+          <path d="M32 14 L37 25 L49 27 L40 35 L42 47 L32 41 L22 47 L24 35 L15 27 L27 25 Z" fill="#FB7185" stroke="#9F1239" strokeWidth="2" strokeLinejoin="round" />
+        </>
+      );
+    case 'ach-bookworm':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#E0E7FF" stroke="#4F46E5" strokeWidth="2.5" />
+          <path d="M16 22 Q24 18 32 22 Q40 18 48 22 V44 Q40 40 32 44 Q24 40 16 44 Z" fill="#818CF8" stroke="#312E81" strokeWidth="2" strokeLinejoin="round" />
+          <line x1="32" y1="22" x2="32" y2="44" stroke="#312E81" strokeWidth="2" />
+        </>
+      );
+    case 'ach-journal-lover':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#FCE7F3" stroke="#DB2777" strokeWidth="2.5" />
+          <path d="M32 46 C20 38 16 30 16 24 C16 19 20 16 24 16 C28 16 31 19 32 21 C33 19 36 16 40 16 C44 16 48 19 48 24 C48 30 44 38 32 46 Z" fill="#F472B6" stroke="#9D174D" strokeWidth="2" />
+        </>
+      );
+    case 'ach-savings-star':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#D1FAE5" stroke="#059669" strokeWidth="2.5" />
+          <circle cx="32" cy="32" r="14" fill="#34D399" stroke="#065F46" strokeWidth="2" />
+          <text x="32" y="38" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#065F46">★</text>
+        </>
+      );
+    case 'ach-sleep-guardian':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#EDE9FE" stroke="#7C3AED" strokeWidth="2.5" />
+          <path d="M38 16 C28 18 22 28 26 38 C29 45 38 48 45 45 C36 47 30 41 30 32 C30 24 34 19 38 16 Z" fill="#A78BFA" stroke="#4C1D95" strokeWidth="2" />
+        </>
+      );
+    case 'ach-balanced-plate':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.5" />
+          <circle cx="32" cy="32" r="14" fill="#FFFBEB" stroke="#B45309" strokeWidth="2" />
+          <circle cx="32" cy="32" r="7" fill="#FBBF24" />
+        </>
+      );
+    case 'ach-habit-builder':
+      return (
+        <>
+          <circle cx="32" cy="32" r="24" fill="#CCFBF1" stroke="#0D9488" strokeWidth="2.5" />
+          <path d="M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z" fill="#2DD4BF" stroke="#115E59" strokeWidth="2" strokeLinejoin="round" />
         </>
       );
     default:

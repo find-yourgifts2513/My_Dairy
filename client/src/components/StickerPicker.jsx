@@ -1,16 +1,35 @@
-import React, { useState, useMemo } from 'react';
-import { Search, X, Sparkles } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, X, Sparkles, Lock } from 'lucide-react';
 import {
   STICKER_CATEGORIES,
   AESTHETIC_STICKER_LIBRARY,
   StickerArtwork,
 } from '../constants/stickerAssets';
 import { THEME_DEFAULT_STICKER_CATEGORY } from '../constants/journalTemplates';
+import { api } from '../api/client';
 
 export function StickerPicker({ onAddSticker, userTheme = 'cozy-cottagecore', disabled = false, maxReached = false }) {
   const defaultCat = THEME_DEFAULT_STICKER_CATEGORY[userTheme] || 'all';
   const [activeCategory, setActiveCategory] = useState(defaultCat);
   const [search, setSearch] = useState('');
+  const [unlockedAchievements, setUnlockedAchievements] = useState(new Set());
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getAchievements()
+      .then((res) => {
+        if (!active) return;
+        const unlocked = new Set(
+          (res.achievements || []).filter((a) => a.unlocked).map((a) => a.id)
+        );
+        setUnlockedAchievements(unlocked);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -108,23 +127,35 @@ export function StickerPicker({ onAddSticker, userTheme = 'cozy-cottagecore', di
         </div>
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto p-1.5 rounded-2xl bg-app-surfaceAlt/60 border border-app-border">
-          {filtered.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              disabled={disabled || maxReached}
-              onClick={() => onAddSticker(s.id)}
-              title={`Add ${s.name} to diary page`}
-              className="group flex flex-col items-center gap-1 p-2 rounded-xl bg-app-surface border border-app-border/70 hover:border-app-accent hover:bg-app-accentSoft/40 hover:-translate-y-0.5 active:scale-95 disabled:opacity-45 disabled:pointer-events-none transition"
-            >
-              <div className="w-11 h-11 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <StickerArtwork stickerId={s.id} />
-              </div>
-              <span className="text-[10px] font-semibold text-app-text truncate w-full text-center leading-tight">
-                {s.name}
-              </span>
-            </button>
-          ))}
+          {filtered.map((s) => {
+            const isLocked = Boolean(s.achievementId) && !unlockedAchievements.has(s.achievementId);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                disabled={disabled || maxReached || isLocked}
+                onClick={() => onAddSticker(s.id)}
+                title={
+                  isLocked
+                    ? `Unlock the ${s.name} achievement to use this sticker`
+                    : `Add ${s.name} to diary page`
+                }
+                className="relative group flex flex-col items-center gap-1 p-2 rounded-xl bg-app-surface border border-app-border/70 hover:border-app-accent hover:bg-app-accentSoft/40 hover:-translate-y-0.5 active:scale-95 disabled:opacity-45 disabled:pointer-events-none transition"
+              >
+                {isLocked && (
+                  <span className="absolute top-1.5 right-1.5 text-app-muted">
+                    <Lock className="w-3 h-3" />
+                  </span>
+                )}
+                <div className="w-11 h-11 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <StickerArtwork stickerId={s.id} />
+                </div>
+                <span className="text-[10px] font-semibold text-app-text truncate w-full text-center leading-tight">
+                  {s.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
 

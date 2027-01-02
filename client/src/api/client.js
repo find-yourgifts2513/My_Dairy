@@ -101,4 +101,56 @@ export const api = {
   updateShareSettings: (payload) => request('/api/share/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   regenerateShareToken: () => request('/api/share/regenerate', { method: 'POST' }),
   getPublicShare: (token) => request(`/api/share/public/${encodeURIComponent(token)}`, { skipAuth: true }),
+
+  // Hydration
+  getHydration: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return request(`/api/hydration${q ? `?${q}` : ''}`);
+  },
+  addHydration: (payload) => request('/api/hydration', { method: 'POST', body: JSON.stringify(payload) }),
+  updateHydration: (id, payload) => request(`/api/hydration/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteHydration: (id) => request(`/api/hydration/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Workouts
+  getWorkouts: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return request(`/api/workouts${q ? `?${q}` : ''}`);
+  },
+  addWorkout: (payload) => request('/api/workouts', { method: 'POST', body: JSON.stringify(payload) }),
+  updateWorkout: (id, payload) => request(`/api/workouts/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteWorkout: (id) => request(`/api/workouts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Food & Nutrition
+  getFood: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return request(`/api/food${q ? `?${q}` : ''}`);
+  },
+  addFood: (payload) => request('/api/food', { method: 'POST', body: JSON.stringify(payload) }),
+  updateFood: (id, payload) => request(`/api/food/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteFood: (id) => request(`/api/food/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Sleep & Self-Care
+  getSleep: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return request(`/api/sleep${q ? `?${q}` : ''}`);
+  },
+  upsertSleep: (payload) => request('/api/sleep', { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteSleep: (id) => request(`/api/sleep/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Custom Habits
+  getHabits: (includeArchived = false) => request(`/api/habits?includeArchived=${includeArchived ? 'true' : 'false'}`),
+  createHabit: (payload) => request('/api/habits', { method: 'POST', body: JSON.stringify(payload) }),
+  updateHabit: (id, payload) => request(`/api/habits/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteHabit: (id) => request(`/api/habits/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getHabitEntries: (habitId) => request(`/api/habits/${encodeURIComponent(habitId)}/entries`),
+  upsertHabitEntry: (habitId, payload) =>
+    request(`/api/habits/${encodeURIComponent(habitId)}/entries`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteHabitEntry: (habitId, entryId) =>
+    request(`/api/habits/${encodeURIComponent(habitId)}/entries/${encodeURIComponent(entryId)}`, { method: 'DELETE' }),
+
+  // Life Dashboard, Wrapped, Achievements, Journal Entries
+  getLifeDashboard: (date) => request(`/api/life/dashboard?date=${encodeURIComponent(date)}`),
+  getMonthlyWrapped: (month) => request(`/api/life/wrapped?month=${encodeURIComponent(month)}`),
+  getAchievements: () => request('/api/life/achievements'),
+  getJournalEntries: () => request('/api/life/journal-entries'),
 };

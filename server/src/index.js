@@ -1,4 +1,6 @@
 require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -12,11 +14,24 @@ const entryRoutes = require('./routes/entries');
 const bingoRoutes = require('./routes/bingo');
 const friendRoutes = require('./routes/friends');
 const shareRoutes = require('./routes/share');
+const hydrationRoutes = require('./routes/hydration');
+const workoutRoutes = require('./routes/workouts');
+const foodRoutes = require('./routes/food');
+const sleepRoutes = require('./routes/sleep');
+const habitRoutes = require('./routes/habits');
+const lifeRoutes = require('./routes/life');
 
 const app = express();
 
-// Security headers
-app.use(helmet());
+// Trust first proxy hop in production (Render, Railway, Fly, Nginx) for accurate rate limiting
+app.set('trust proxy', 1);
+
+// Security headers (allow same-origin/configured assets)
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 
 // CORS configuration
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
@@ -64,14 +79,33 @@ app.use('/api/entries', entryRoutes);
 app.use('/api/bingo', bingoRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/share', shareRoutes);
+app.use('/api/hydration', hydrationRoutes);
+app.use('/api/workouts', workoutRoutes);
+app.use('/api/food', foodRoutes);
+app.use('/api/sleep', sleepRoutes);
+app.use('/api/habits', habitRoutes);
+app.use('/api/life', lifeRoutes);
 
-// 404 fallback
+// 404 fallback for unknown API routes
 app.use('/api/*', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
+// Serve built React frontend in single-service production deployments when client/dist exists
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
+const clientIndexHtml = path.join(clientDistPath, 'index.html');
+if (process.env.NODE_ENV === 'production' && fs.existsSync(clientIndexHtml)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res) => {
+    res.sendFile(clientIndexHtml);
+  });
+}
+
 // Global error handler
 app.use((err, req, res, _next) => {
+  if (err && err.name === 'CastError') {
+    return res.status(400).json({ error: 'Invalid resource ID format.' });
+  }
   console.error('Unhandled server error:', err);
   res.status(500).json({ error: 'Internal server error.' });
 });
@@ -92,9 +126,19 @@ async function start() {
   try {
     await mongoose.connect(MONGODB_URI);
     console.log('✅ Connected to MongoDB');
-    app.listen(PORT, () => {
-      console.log(`🚀 2027 Year in Pixels API running at http://localhost:${PORT}`);
+    const server = app.listen(PORT, () => {
+      console.log(`🚀 2027 Life in Pixels API running at http://localhost:${PORT}`);
     });
+
+    const shutdown = async (signal) => {
+      console.log(`\n${signal} received. Closing server gracefully...`);
+      server.close(async () => {
+        await mongoose.connection.close();
+        process.exit(0);
+      });
+    };
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
   } catch (err) {
     console.error('❌ Failed to connect to MongoDB:', err.message);
     process.exit(1);

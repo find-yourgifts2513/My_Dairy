@@ -34,6 +34,20 @@ import { PublicSharePage } from './components/PublicSharePage';
 import { LegalPage } from './components/LegalPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { Footer } from './components/Footer';
+import {
+  buildNavGroups,
+  DesktopSidebar,
+  MobileBottomNav,
+} from './components/AppNavigation';
+import { WaterTrackerView } from './components/WaterTrackerView';
+import { WorkoutTrackerView } from './components/WorkoutTrackerView';
+import { FoodTrackerView } from './components/FoodTrackerView';
+import { SleepTrackerView } from './components/SleepTrackerView';
+import { CustomHabitsView } from './components/CustomHabitsView';
+import { DailyDashboardView } from './components/DailyDashboardView';
+import { MonthlyWrappedView } from './components/MonthlyWrappedView';
+import { AchievementsView } from './components/AchievementsView';
+import { DailyJournalView } from './components/DailyJournalView';
 
 const TRACKER_ICONS = {
   heart: Heart,
@@ -58,10 +72,24 @@ function parseRoute(pathname) {
     return { view: 'share', token: decodeURIComponent(shareMatch[1]) };
   }
   if (clean === '/' || clean === '/journal') return { view: 'journal', token: null };
+  if (clean === '/daily-journal') return { view: 'daily-journal', token: null };
+  if (clean === '/stickers') return { view: 'stickers', token: null };
+  if (clean === '/memories') return { view: 'memories', token: null };
+  if (clean === '/dashboard') return { view: 'dashboard', token: null };
+  if (clean === '/water') return { view: 'water', token: null };
+  if (clean === '/fitness') return { view: 'fitness', token: null };
+  if (clean === '/nutrition') return { view: 'nutrition', token: null };
+  if (clean === '/sleep') return { view: 'sleep', token: null };
+  if (clean === '/habits') return { view: 'habits', token: null };
+  if (clean === '/wrapped') return { view: 'wrapped', token: null };
   if (clean === '/analytics') return { view: 'analytics', token: null };
+  if (clean === '/achievements') return { view: 'achievements', token: null };
   if (clean === '/bingo') return { view: 'bingo', token: null };
   if (clean === '/friends') return { view: 'friends', token: null };
   if (clean === '/settings') return { view: 'settings', token: null };
+  if (clean === '/settings-trackers') return { view: 'settings-trackers', token: null };
+  if (clean === '/settings-privacy') return { view: 'settings-privacy', token: null };
+  if (clean === '/settings-onboarding') return { view: 'settings-onboarding', token: null };
   if (clean === '/privacy') return { view: 'privacy', token: null };
   if (clean === '/terms') return { view: 'terms', token: null };
   return { view: 'not-found', token: null };
@@ -130,10 +158,24 @@ export default function App() {
     } else {
       const titles = {
         journal: `${activeTracker ? activeTracker.name : '2027 Grids'} • ${base}`,
+        'daily-journal': `Daily Journal • ${base}`,
+        stickers: `Stickers • ${base}`,
+        memories: `Memories • ${base}`,
+        dashboard: `Daily Dashboard • ${base}`,
+        water: `Water Tracker • ${base}`,
+        fitness: `Workout & Fitness • ${base}`,
+        nutrition: `Food & Nutrition • ${base}`,
+        sleep: `Sleep & Self-Care • ${base}`,
+        habits: `Custom Habits • ${base}`,
+        wrapped: `Monthly Wrapped • ${base}`,
         analytics: `Analytics • ${base}`,
+        achievements: `Achievements • ${base}`,
         bingo: `2027 Bingo • ${base}`,
         friends: `Friend Circle • ${base}`,
         settings: `Settings • ${base}`,
+        'settings-trackers': `Tracker Settings • ${base}`,
+        'settings-privacy': `Privacy Settings • ${base}`,
+        'settings-onboarding': `Onboarding Preferences • ${base}`,
       };
       document.title = titles[route.view] || `${base} — Digital Journal`;
     }
@@ -266,21 +308,22 @@ export default function App() {
   }
 
   const paperClass = `paper-${user.paperTexture || 'dotted-grid'}`;
+  const navGroups = buildNavGroups(user.enabledLifeTrackers);
 
   return (
     <div className={`min-h-screen flex flex-col ${paperClass} transition-colors duration-300 max-w-full overflow-x-clip`}>
-      {/* Top Navbar */}
+      {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-app-border bg-app-surface/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           {/* Clickable Brand Logo */}
           <a
-            href="/journal"
+            href="/dashboard"
             onClick={(e) => {
               e.preventDefault();
-              navigate('/journal');
+              navigate('/dashboard');
             }}
             className="flex items-center gap-2.5 min-w-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent rounded-xl pr-1"
-            aria-label="Go to 2027 Year in Pixels home"
+            aria-label="Go to 2027 Life in Pixels Dashboard"
           >
             <span
               className="w-9 h-9 rounded-xl bg-app-accent flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition"
@@ -290,7 +333,7 @@ export default function App() {
             </span>
             <div className="min-w-0 truncate">
               <div className="font-display text-base sm:text-lg font-bold text-app-text leading-none truncate">
-                Year in Pixels <span className="text-app-accent">2027</span>
+                Life in Pixels <span className="text-app-accent">2027</span>
               </div>
               <div className="text-[11px] text-app-muted truncate">
                 {user.displayName} (@{user.username})
@@ -298,38 +341,20 @@ export default function App() {
             </div>
           </a>
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-app-surfaceAlt border border-app-border"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = route.view === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(item.path);
-                  }}
-                  aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
-                    active
-                      ? 'bg-app-surface text-app-text shadow-sm'
-                      : 'text-app-muted hover:text-app-text'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-
           {/* Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                route.view === 'dashboard'
+                  ? 'bg-app-accentSoft border-app-accent text-app-accent'
+                  : 'border-app-border bg-app-surfaceAlt text-app-text hover:border-app-accent'
+              }`}
+            >
+              Today
+            </button>
+
             <button
               type="button"
               onClick={() => setShareOpen(true)}
@@ -346,86 +371,24 @@ export default function App() {
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="hidden md:inline-flex p-2 rounded-xl border border-app-border bg-app-surfaceAlt hover:border-app-danger/50 text-app-muted hover:text-app-danger transition"
+              className="inline-flex p-2 rounded-xl border border-app-border bg-app-surfaceAlt hover:border-app-danger/50 text-app-muted hover:text-app-danger transition"
             >
               <LogOut className="w-4 h-4" />
             </button>
-
-            {/* Mobile Hamburger Menu Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center p-2 rounded-xl border border-app-border bg-app-surfaceAlt text-app-text hover:border-app-accent transition"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Slide-Down Navigation Menu */}
-        {mobileMenuOpen && (
-          <div
-            id="mobile-nav-drawer"
-            className="md:hidden border-t border-app-border bg-app-surface px-4 py-4 space-y-2 shadow-paper animate-modal-pop"
-          >
-            <div className="px-3 py-2 rounded-xl bg-app-surfaceAlt border border-app-border text-xs mb-2">
-              <div className="font-bold text-app-text truncate">{user.displayName}</div>
-              <div className="text-app-muted truncate">@{user.username}</div>
-            </div>
-
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = route.view === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(item.path);
-                  }}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
-                    active
-                      ? 'bg-app-accentSoft text-app-accent border border-app-accent/30'
-                      : 'text-app-text hover:bg-app-surfaceAlt border border-transparent'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  {item.label}
-                </a>
-              );
-            })}
-
-            <div className="pt-2 mt-2 border-t border-app-border flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setShareOpen(true);
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-app-accent"
-                style={{ color: 'var(--accent-contrast)' }}
-              >
-                <Share2 className="w-3.5 h-3.5" /> Share Snapshot
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border border-red-500/30 text-app-danger bg-red-500/5"
-              >
-                <LogOut className="w-3.5 h-3.5" /> Sign Out
-              </button>
-            </div>
-          </div>
-        )}
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 sm:pt-6 space-y-5 min-w-0">
+      {/* Body with Collapsible Desktop Sidebar + Main Content */}
+      <div className="flex-1 flex w-full max-w-[1440px] mx-auto min-w-0">
+        <DesktopSidebar
+          groups={navGroups}
+          activeView={route.view}
+          onNavigate={navigate}
+          onOpenShare={() => setShareOpen(true)}
+        />
+
+        <main className="flex-1 min-w-0 px-3 sm:px-6 pt-5 sm:pt-6 pb-24 lg:pb-8 space-y-5">
         {route.view === 'journal' && (
           <>
             {/* Tracker Tabs */}
@@ -509,15 +472,66 @@ export default function App() {
           </>
         )}
 
+        {route.view === 'daily-journal' && (
+          <DailyJournalView
+            mode="journal"
+            onOpenDay={(entry) => {
+              setActiveTrackerId(entry.trackerId);
+              setModalState({
+                open: true,
+                month: entry.month,
+                day: entry.day,
+                entry,
+              });
+            }}
+          />
+        )}
+
+        {route.view === 'stickers' && <DailyJournalView mode="stickers" />}
+
+        {route.view === 'memories' && (
+          <DailyJournalView
+            mode="memories"
+            onOpenDay={(entry) => {
+              setActiveTrackerId(entry.trackerId);
+              setModalState({
+                open: true,
+                month: entry.month,
+                day: entry.day,
+                entry,
+              });
+            }}
+          />
+        )}
+
+        {route.view === 'dashboard' && <DailyDashboardView onNavigate={navigate} />}
+
+        {route.view === 'water' && <WaterTrackerView />}
+
+        {route.view === 'fitness' && <WorkoutTrackerView />}
+
+        {route.view === 'nutrition' && <FoodTrackerView />}
+
+        {route.view === 'sleep' && <SleepTrackerView />}
+
+        {route.view === 'habits' && <CustomHabitsView />}
+
+        {route.view === 'wrapped' && <MonthlyWrappedView />}
+
         {route.view === 'analytics' && (
           <AnalyticsView trackers={trackers} initialTrackerId={activeTracker?._id} />
         )}
+
+        {route.view === 'achievements' && <AchievementsView onNavigate={navigate} />}
 
         {route.view === 'bingo' && <BingoCardView />}
 
         {route.view === 'friends' && <FriendsView />}
 
-        {route.view === 'settings' && (
+        {(route.view === 'settings' ||
+          route.view === 'settings-trackers' ||
+          route.view === 'settings-privacy' ||
+          route.view === 'settings-onboarding') && (
           <SettingsView
             onTrackersChanged={(nextTrackers) => {
               const firstEnabled = nextTrackers.find((t) => t.isEnabled);
@@ -532,6 +546,14 @@ export default function App() {
           <LegalPage type={route.view} onBack={() => navigate('/journal')} />
         )}
       </main>
+      </div>
+
+      <MobileBottomNav
+        groups={navGroups}
+        activeView={route.view}
+        onNavigate={navigate}
+        onOpenShare={() => setShareOpen(true)}
+      />
 
       <Footer onNavigate={navigate} isAuthenticated />
 

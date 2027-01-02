@@ -1,6 +1,7 @@
 const express = require('express');
 const Tracker = require('../models/Tracker');
 const PixelEntry = require('../models/PixelEntry');
+const Achievement = require('../models/Achievement');
 const { requireAuth } = require('../middleware/auth');
 const {
   JOURNAL_YEAR,
@@ -27,16 +28,25 @@ const router = express.Router();
 router.use(requireAuth);
 
 // GET /api/entries/catalog (safe server-validated sticker & template metadata)
-router.get('/catalog', (req, res) => {
-  return res.json({
-    categories: STICKER_CATEGORIES,
-    stickers: STICKER_DEFINITIONS.map((s) => ({
-      ...s,
-      assetUrl: getCanonicalAssetUrl(s.id),
-    })),
-    templates: ALLOWED_TEMPLATES,
-    fonts: ALLOWED_FONTS,
-  });
+router.get('/catalog', async (req, res) => {
+  try {
+    const unlockedRows = await Achievement.find({ userId: req.user._id }).select('achievementId').lean();
+    const unlockedSet = new Set(unlockedRows.map((a) => a.achievementId));
+
+    return res.json({
+      categories: STICKER_CATEGORIES,
+      stickers: STICKER_DEFINITIONS.map((s) => ({
+        ...s,
+        assetUrl: getCanonicalAssetUrl(s.id),
+        unlocked: s.achievementId ? unlockedSet.has(s.achievementId) : true,
+      })),
+      templates: ALLOWED_TEMPLATES,
+      fonts: ALLOWED_FONTS,
+    });
+  } catch (err) {
+    console.error('Get catalog error:', err);
+    return res.status(500).json({ error: 'Could not load sticker catalog.' });
+  }
 });
 
 // GET /api/entries?trackerId=...&year=2027

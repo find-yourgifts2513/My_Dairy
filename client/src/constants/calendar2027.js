@@ -43,3 +43,34 @@ export function formatShortDate(dateKey) {
   if (!monthMeta) return dateKey;
   return `${monthMeta.short} ${d}, ${y}`;
 }
+
+export function getToday2027LocalDateKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  if (y === 2027 && isValid2027Date(m, d)) {
+    return makeDateKey2027(m, d);
+  }
+  return '2027-01-02';
+}
+
+export function parseDateKey2027(dateKey) {
+  const parts = String(dateKey || '').split('-').map(Number);
+  if (parts.length !== 3) return { month: 1, day: 1 };
+  return { month: parts[1], day: parts[2] };
+}
+
+export function getRecent7Days2027(anchorDateKey) {
+  const { month, day } = parseDateKey2027(anchorDateKey);
+  const base = new Date(Date.UTC(2027, month - 1, day));
+  const result = [];
+  for (let i = 6; i >= 0; i -= 1) {
+    const dt = new Date(base);
+    dt.setUTCDate(base.getUTCDate() - i);
+    if (dt.getUTCFullYear() === 2027) {
+      result.push(makeDateKey2027(dt.getUTCMonth() + 1, dt.getUTCDate()));
+    }
+  }
+  return result;
+}

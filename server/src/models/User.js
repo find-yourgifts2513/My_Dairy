@@ -93,6 +93,53 @@ const userSchema = new mongoose.Schema(
       type: shareSettingsSchema,
       default: () => ({}),
     },
+    waterGoalMl: {
+      type: Number,
+      default: 2000,
+      min: 250,
+      max: 10000,
+    },
+    enabledLifeTrackers: {
+      type: [String],
+      default: () => ['water', 'workout', 'nutrition', 'sleep', 'selfcare', 'habits'],
+    },
+    lifeTrackerPrivacy: {
+      water: { type: Boolean, default: true },
+      workout: { type: Boolean, default: true },
+      nutrition: { type: Boolean, default: true },
+      sleep: { type: Boolean, default: true },
+    },
+    dashboardLayout: {
+      visibleCards: {
+        type: [String],
+        default: () => ['mood', 'water', 'workout', 'food', 'sleep', 'study', 'habits', 'journal'],
+      },
+    },
+    selfCareChecklist: {
+      type: [
+        {
+          id: { type: String, required: true, trim: true, maxlength: 40 },
+          label: { type: String, required: true, trim: true, maxlength: 50 },
+          icon: { type: String, default: 'sparkles', trim: true, maxlength: 32 },
+        },
+      ],
+      default: () => [
+        { id: 'meditation', label: 'Meditation', icon: 'brain' },
+        { id: 'skincare', label: 'Skincare', icon: 'sparkles' },
+        { id: 'reading', label: 'Reading', icon: 'book-open' },
+        { id: 'outdoor', label: 'Outdoor time', icon: 'sun' },
+        { id: 'screen-free', label: 'Screen-free time', icon: 'moon' },
+        { id: 'relaxation', label: 'Relaxation', icon: 'coffee' },
+      ],
+    },
+    fitnessGoal: {
+      weeklySessions: { type: Number, default: 3, min: 1, max: 14 },
+      weeklyMinutes: { type: Number, default: 150, min: 10, max: 2000 },
+    },
+    notificationPreferences: {
+      achievementPopups: { type: Boolean, default: true },
+      dailyReminders: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );
@@ -112,6 +159,25 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     stickerStyle: this.stickerStyle,
     friendCount: Array.isArray(this.friends) ? this.friends.length : 0,
     shareSettings: this.shareSettings,
+    waterGoalMl: this.waterGoalMl ?? 2000,
+    enabledLifeTrackers: Array.isArray(this.enabledLifeTrackers)
+      ? this.enabledLifeTrackers
+      : ['water', 'workout', 'nutrition', 'sleep', 'selfcare', 'habits'],
+    lifeTrackerPrivacy: this.lifeTrackerPrivacy || {
+      water: true,
+      workout: true,
+      nutrition: true,
+      sleep: true,
+    },
+    dashboardLayout: this.dashboardLayout || {
+      visibleCards: ['mood', 'water', 'workout', 'food', 'sleep', 'study', 'habits', 'journal'],
+    },
+    selfCareChecklist: Array.isArray(this.selfCareChecklist) ? this.selfCareChecklist : [],
+    fitnessGoal: this.fitnessGoal || { weeklySessions: 3, weeklyMinutes: 150 },
+    notificationPreferences: this.notificationPreferences || {
+      achievementPopups: true,
+      dailyReminders: false,
+    },
     createdAt: this.createdAt,
   };
 };

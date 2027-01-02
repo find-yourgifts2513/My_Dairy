@@ -105,6 +105,34 @@ function computeSymptomCounts(entries) {
   return counts;
 }
 
+function parse2027DateKey(dateStr) {
+  if (typeof dateStr !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year !== JOURNAL_YEAR || !isValid2027Date(month, day)) return null;
+  return { year, month, day, dateKey: `${match[1]}-${match[2]}-${match[3]}` };
+}
+
+function isValid2027DateKey(dateStr) {
+  return parse2027DateKey(dateStr) !== null;
+}
+
+function computeSleepDurationMinutes(bedtime, wakeTime) {
+  const bMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(bedtime || '').trim());
+  const wMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(wakeTime || '').trim());
+  if (!bMatch || !wMatch) return null;
+  const bedMin = Number(bMatch[1]) * 60 + Number(bMatch[2]);
+  const wakeMin = Number(wMatch[1]) * 60 + Number(wMatch[2]);
+  let diff = wakeMin - bedMin;
+  if (diff <= 0) {
+    diff += 24 * 60;
+  }
+  return diff;
+}
+
 module.exports = {
   JOURNAL_YEAR,
   MONTH_DAYS_2027,
@@ -113,4 +141,7 @@ module.exports = {
   makeDateKey,
   dayOfYear2027,
   computeCycleStats,
+  parse2027DateKey,
+  isValid2027DateKey,
+  computeSleepDurationMinutes,
 };

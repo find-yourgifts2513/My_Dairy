@@ -152,11 +152,33 @@ const DEFAULT_BINGO_CELLS = [
   'Celebrate a tiny win',
 ];
 
+const ALLOWED_LIFE_TRACKERS = [
+  'water',
+  'workout',
+  'nutrition',
+  'sleep',
+  'selfcare',
+  'habits',
+];
+
+const ALLOWED_DASHBOARD_CARDS = [
+  'mood',
+  'water',
+  'workout',
+  'food',
+  'sleep',
+  'study',
+  'habits',
+  'journal',
+];
+
 module.exports = {
   ALLOWED_THEMES,
   ALLOWED_TEXTURES,
   ALLOWED_STICKER_STYLES,
   ALLOWED_GENDERS,
+  ALLOWED_LIFE_TRACKERS,
+  ALLOWED_DASHBOARD_CARDS,
   PERIOD_SYMPTOMS,
   DEFAULT_TRACKER_TEMPLATES,
   DEFAULT_BINGO_CELLS,

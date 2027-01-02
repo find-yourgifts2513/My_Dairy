@@ -34,6 +34,14 @@ export function OnboardingWizard() {
   const [theme, setTheme] = useState(user?.theme || 'cozy-cottagecore');
   const [paperTexture, setPaperTexture] = useState(user?.paperTexture || 'dotted-grid');
   const [selectedTrackers, setSelectedTrackers] = useState(['mood', 'study', 'sleep', 'nospend']);
+  const [enabledLifeTrackers, setEnabledLifeTrackers] = useState([
+    'water',
+    'workout',
+    'nutrition',
+    'sleep',
+    'selfcare',
+    'habits',
+  ]);
   const [enablePeriodTracker, setEnablePeriodTracker] = useState(false);
   const [stickerStyle, setStickerStyle] = useState(user?.stickerStyle || 'vinyl');
   const [saving, setSaving] = useState(false);
@@ -78,6 +86,7 @@ export function OnboardingWizard() {
         paperTexture,
         stickerStyle,
         selectedTrackers,
+        enabledLifeTrackers,
         enablePeriodTracker: gender === 'female' ? enablePeriodTracker : false,
       });
       setUser(data.user);
@@ -346,6 +355,47 @@ export function OnboardingWizard() {
                   </span>
                 </button>
               )}
+
+              {/* Optional Lifestyle Trackers (Water, Workout, Nutrition, Sleep, Self-Care, Habits) */}
+              <div className="pt-2 border-t border-app-border space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-app-muted">
+                  My Life Trackers (Private by default)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { key: 'water', label: 'Water Intake' },
+                    { key: 'workout', label: 'Workout & Fitness' },
+                    { key: 'nutrition', label: 'Food & Nutrition' },
+                    { key: 'sleep', label: 'Sleep Tracker' },
+                    { key: 'selfcare', label: 'Self-Care' },
+                    { key: 'habits', label: 'Custom Habits' },
+                  ].map((lt) => {
+                    const active = enabledLifeTrackers.includes(lt.key);
+                    return (
+                      <button
+                        key={lt.key}
+                        type="button"
+                        onClick={() =>
+                          setEnabledLifeTrackers((prev) =>
+                            prev.includes(lt.key)
+                              ? prev.filter((k) => k !== lt.key)
+                              : [...prev, lt.key]
+                          )
+                        }
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                          active
+                            ? 'bg-app-accent border-app-accent'
+                            : 'bg-app-surfaceAlt border-app-border text-app-muted'
+                        }`}
+                        style={active ? { color: 'var(--accent-contrast)' } : undefined}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        {lt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <p className="text-xs text-app-muted flex items-center gap-1.5 pt-1">
                 <Lock className="w-3.5 h-3.5 text-app-accent shrink-0" />

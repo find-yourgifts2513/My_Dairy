@@ -6,6 +6,8 @@ const {
   ALLOWED_THEMES,
   ALLOWED_TEXTURES,
   ALLOWED_STICKER_STYLES,
+  ALLOWED_LIFE_TRACKERS,
+  ALLOWED_DASHBOARD_CARDS,
   DEFAULT_TRACKER_TEMPLATES,
 } = require('../config/defaults');
 
@@ -70,6 +72,7 @@ router.put('/complete', async (req, res) => {
       stickerStyle,
       selectedTrackers,
       enablePeriodTracker,
+      enabledLifeTrackers,
     } = req.body;
 
     if (!ALLOWED_GENDERS.includes(gender)) {
@@ -93,6 +96,11 @@ router.put('/complete', async (req, res) => {
     req.user.theme = theme;
     req.user.paperTexture = paperTexture;
     req.user.stickerStyle = stickerStyle;
+    if (Array.isArray(enabledLifeTrackers)) {
+      req.user.enabledLifeTrackers = enabledLifeTrackers.filter((k) =>
+        ALLOWED_LIFE_TRACKERS.includes(k)
+      );
+    }
     req.user.hasCompletedOnboarding = true;
     await req.user.save();
 
@@ -126,7 +134,20 @@ router.put('/complete', async (req, res) => {
 // PUT /api/onboarding/preferences
 router.put('/preferences', async (req, res) => {
   try {
-    const { gender, theme, paperTexture, stickerStyle, displayName } = req.body;
+    const {
+      gender,
+      theme,
+      paperTexture,
+      stickerStyle,
+      displayName,
+      waterGoalMl,
+      enabledLifeTrackers,
+      lifeTrackerPrivacy,
+      dashboardLayout,
+      selfCareChecklist,
+      fitnessGoal,
+      notificationPreferences,
+    } = req.body;
 
     if (gender !== undefined) {
       if (!ALLOWED_GENDERS.includes(gender)) {
@@ -158,6 +179,71 @@ router.put('/preferences', async (req, res) => {
         return res.status(400).json({ error: 'Display name must be 1–40 characters.' });
       }
       req.user.displayName = cleaned;
+    }
+    if (waterGoalMl !== undefined) {
+      const goal = Number(waterGoalMl);
+      if (!Number.isFinite(goal) || goal < 250 || goal > 10000) {
+        return res.status(400).json({ error: 'Daily water goal must be between 250 ml and 10,000 ml.' });
+      }
+      req.user.waterGoalMl = Math.round(goal);
+    }
+    if (enabledLifeTrackers !== undefined) {
+      if (!Array.isArray(enabledLifeTrackers)) {
+        return res.status(400).json({ error: 'enabledLifeTrackers must be an array.' });
+      }
+      req.user.enabledLifeTrackers = [...new Set(enabledLifeTrackers.filter((k) => ALLOWED_LIFE_TRACKERS.includes(k)))];
+    }
+    if (lifeTrackerPrivacy !== undefined && typeof lifeTrackerPrivacy === 'object' && lifeTrackerPrivacy !== null) {
+      const prev = req.user.lifeTrackerPrivacy || { water: true, workout: true, nutrition: true, sleep: true };
+      req.user.lifeTrackerPrivacy = {
+        water: lifeTrackerPrivacy.water !== undefined ? Boolean(lifeTrackerPrivacy.water) : prev.water,
+        workout: lifeTrackerPrivacy.workout !== undefined ? Boolean(lifeTrackerPrivacy.workout) : prev.workout,
+        nutrition: lifeTrackerPrivacy.nutrition !== undefined ? Boolean(lifeTrackerPrivacy.nutrition) : prev.nutrition,
+        sleep: lifeTrackerPrivacy.sleep !== undefined ? Boolean(lifeTrackerPrivacy.sleep) : prev.sleep,
+      };
+    }
+    if (dashboardLayout !== undefined && typeof dashboardLayout === 'object' && dashboardLayout !== null) {
+      if (Array.isArray(dashboardLayout.visibleCards)) {
+        req.user.dashboardLayout = {
+          visibleCards: [...new Set(dashboardLayout.visibleCards.filter((c) => ALLOWED_DASHBOARD_CARDS.includes(c)))],
+        };
+      }
+    }
+    if (selfCareChecklist !== undefined) {
+      if (!Array.isArray(selfCareChecklist)) {
+        return res.status(400).json({ error: 'selfCareChecklist must be an array.' });
+      }
+      const cleanedList = selfCareChecklist
+        .slice(0, 20)
+        .filter((item) => item && typeof item.label === 'string' && item.label.trim())
+        .map((item, idx) => ({
+          id: String(item.id || `custom-${idx + 1}`).trim().slice(0, 40),
+          label: item.label.trim().slice(0, 50),
+          icon: String(item.icon || 'sparkles').trim().slice(0, 32),
+        }));
+      req.user.selfCareChecklist = cleanedList;
+    }
+    if (fitnessGoal !== undefined && typeof fitnessGoal === 'object' && fitnessGoal !== null) {
+      const prevGoal = req.user.fitnessGoal || { weeklySessions: 3, weeklyMinutes: 150 };
+      const ws = fitnessGoal.weeklySessions !== undefined ? Number(fitnessGoal.weeklySessions) : prevGoal.weeklySessions;
+      const wm = fitnessGoal.weeklyMinutes !== undefined ? Number(fitnessGoal.weeklyMinutes) : prevGoal.weeklyMinutes;
+      if (!Number.isFinite(ws) || ws < 1 || ws > 14 || !Number.isFinite(wm) || wm < 10 || wm > 2000) {
+        return res.status(400).json({ error: 'Invalid weekly fitness goal.' });
+      }
+      req.user.fitnessGoal = { weeklySessions: Math.round(ws), weeklyMinutes: Math.round(wm) };
+    }
+    if (notificationPreferences !== undefined && typeof notificationPreferences === 'object' && notificationPreferences !== null) {
+      const prevN = req.user.notificationPreferences || { achievementPopups: true, dailyReminders: false };
+      req.user.notificationPreferences = {
+        achievementPopups:
+          notificationPreferences.achievementPopups !== undefined
+            ? Boolean(notificationPreferences.achievementPopups)
+            : prevN.achievementPopups,
+        dailyReminders:
+          notificationPreferences.dailyReminders !== undefined
+            ? Boolean(notificationPreferences.dailyReminders)
+            : prevN.dailyReminders,
+      };
     }
 
     await req.user.save();

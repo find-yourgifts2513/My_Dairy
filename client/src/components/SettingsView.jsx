@@ -20,6 +20,15 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SUPPORT_EMAIL } from './Footer';
 
+const LIFE_TRACKER_OPTIONS = [
+  { key: 'water', name: 'Water Intake', description: 'Daily hydration glass, custom goals & 2027 pixels' },
+  { key: 'workout', name: 'Workout & Fitness', description: 'Sessions, steps, rest days & consistency' },
+  { key: 'nutrition', name: 'Food & Nutrition', description: 'Judgment-free meal categories & patterns' },
+  { key: 'sleep', name: 'Sleep Tracker', description: 'Bedtime, wake time, overnight duration & quality' },
+  { key: 'selfcare', name: 'Self-Care Checklist', description: 'Customizable daily self-care rituals' },
+  { key: 'habits', name: 'Custom Habits', description: 'Create your own 2027 habit pixel grids' },
+];
+
 export function SettingsView({ onTrackersChanged }) {
   const { user, setUser, trackers, setTrackers } = useAuth();
   const { showSuccess, showError } = useToast();
@@ -376,6 +385,78 @@ export function SettingsView({ onTrackersChanged }) {
               onChange={(e) => handleTogglePeriod(e.target.checked)}
               className="w-5 h-5 accent-rose-500 cursor-pointer"
             />
+          </div>
+        </div>
+
+        {/* Lifestyle Trackers (Water, Workout, Nutrition, Sleep, Self-Care, Custom Habits) */}
+        <div className="pt-3 border-t border-app-border space-y-3">
+          <div className="text-xs font-bold uppercase tracking-wider text-app-muted">
+            My Life Trackers (Private by Default)
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {LIFE_TRACKER_OPTIONS.map((opt) => {
+              const enabledList = user?.enabledLifeTrackers || [
+                'water',
+                'workout',
+                'nutrition',
+                'sleep',
+                'selfcare',
+                'habits',
+              ];
+              const isEnabled = enabledList.includes(opt.key);
+              const hasPrivacyToggle = ['water', 'workout', 'nutrition', 'sleep'].includes(opt.key);
+              const isPrivate = user?.lifeTrackerPrivacy?.[opt.key] !== false;
+
+              return (
+                <div
+                  key={opt.key}
+                  className="p-3.5 rounded-2xl bg-app-surfaceAlt border border-app-border flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-app-text">{opt.name}</div>
+                    <div className="text-[11px] text-app-muted truncate">{opt.description}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {hasPrivacyToggle && isEnabled && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          updatePref(
+                            {
+                              lifeTrackerPrivacy: {
+                                [opt.key]: !isPrivate,
+                              },
+                            },
+                            `${opt.name} is now ${!isPrivate ? 'private' : 'shareable'}.`
+                          )
+                        }
+                        title={isPrivate ? 'Private (click to allow sharing)' : 'Shareable (click to lock private)'}
+                        className={`p-1.5 rounded-lg border transition ${
+                          isPrivate
+                            ? 'bg-rose-500/15 border-rose-500/30 text-rose-500'
+                            : 'bg-app-surface border-app-border text-app-accent'
+                        }`}
+                      >
+                        {isPrivate ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                      </button>
+                    )}
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      checked={isEnabled}
+                      onChange={(e) => {
+                        const next = e.target.checked
+                          ? [...new Set([...enabledList, opt.key])]
+                          : enabledList.filter((k) => k !== opt.key);
+                        updatePref({ enabledLifeTrackers: next }, 'Life trackers updated!');
+                      }}
+                      className="w-4 h-4 accent-[var(--accent)] cursor-pointer"
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

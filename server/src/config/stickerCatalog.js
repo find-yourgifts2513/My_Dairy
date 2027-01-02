@@ -7,6 +7,7 @@ const STICKER_CATEGORIES = [
   'celestial',
   'scrapbook',
   'retro-y2k',
+  'achievements',
 ];
 
 const STICKER_DEFINITIONS = [
@@ -65,6 +66,16 @@ const STICKER_DEFINITIONS = [
   { id: 'y2k-computer', category: 'retro-y2k', name: 'Retro Computer' },
   { id: 'y2k-star', category: 'retro-y2k', name: 'Rainbow Star' },
   { id: 'y2k-cassette', category: 'retro-y2k', name: 'Mixtape' },
+
+  // 9. Collectible Achievement Badges
+  { id: 'ach-hydration-star', category: 'achievements', name: 'Hydration Star Badge', achievementId: 'hydration-star' },
+  { id: 'ach-movement-explorer', category: 'achievements', name: 'Movement Explorer Badge', achievementId: 'movement-explorer' },
+  { id: 'ach-bookworm', category: 'achievements', name: 'Bookworm Badge', achievementId: 'bookworm' },
+  { id: 'ach-journal-lover', category: 'achievements', name: 'Journal Lover Badge', achievementId: 'journal-lover' },
+  { id: 'ach-savings-star', category: 'achievements', name: 'Savings Star Badge', achievementId: 'savings-star' },
+  { id: 'ach-sleep-guardian', category: 'achievements', name: 'Sleep Guardian Badge', achievementId: 'sleep-guardian' },
+  { id: 'ach-balanced-plate', category: 'achievements', name: 'Mindful Eater Badge', achievementId: 'balanced-plate' },
+  { id: 'ach-habit-builder', category: 'achievements', name: 'Habit Builder Badge', achievementId: 'habit-builder' },
 ];
 
 const STICKER_ID_SET = new Set(STICKER_DEFINITIONS.map((s) => s.id));
