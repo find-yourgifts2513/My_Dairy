@@ -1,5 +1,14 @@
 const TOKEN_KEY = 'yp2027_jwt_token';
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+function normalizeApiBaseUrl(raw) {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)) return `http://${trimmed}`;
+  return `https://${trimmed}`;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 
 export function getStoredToken() {
   try {
@@ -32,10 +41,21 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (networkErr) {
+    const err = new Error(
+      API_BASE_URL
+        ? `Cannot reach server (${API_BASE_URL}). Check CORS (CLIENT_URL on Render) or wait 30s if Render is waking up.`
+        : 'Cannot reach backend API. Please set VITE_API_URL in Vercel Environment Variables and redeploy.'
+    );
+    err.cause = networkErr;
+    throw err;
+  }
 
   const text = await res.text();
   let data = null;
